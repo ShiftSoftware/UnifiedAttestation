@@ -101,7 +101,7 @@ public class AttestationEndpoints
 | HMS API | `HMS-Api` | Huawei only | `UserDetect` or `SysIntegrity`, case insensitive. Selects which HMS API verifies a Huawei token. Absent or unrecognised defaults to UserDetect, unless SysIntegrity is the only enabled API (see [routing](#routing-how-a-huawei-request-picks-an-api)). |
 | Nonce | `Verification-Nonce` | Optional | The nonce the client passed to the SysIntegrity API. Only consulted when `RequireNonce` is on (off by default). |
 
-A missing token or platform header is rejected with `401`. A token that fails verification is rejected with `403`.
+A missing token or platform header is rejected with `401`. A token that fails verification is rejected with `403`, and so is a platform that is not in the table above or whose provider is switched off.
 
 ## Replay Protection
 

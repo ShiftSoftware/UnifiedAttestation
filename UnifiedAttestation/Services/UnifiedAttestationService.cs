@@ -44,17 +44,17 @@ namespace ShiftSoftware.UnifiedAttestation.Services
         /// SysIntegrity is the only enabled HMS API, so existing Huawei clients that predate SysIntegrity keep working
         /// unchanged. Ignored for non-Huawei platforms.
         /// </param>
-        /// <returns>True if the token is valid, trusted, otherwise, false.</returns>
+        /// <returns>True only if a provider verified the token. False otherwise, including for an undefined platform and for a provider that is switched off or not registered.</returns>
         public async ValueTask<bool> VerifyTokenAsync(string token, AttestationPlatform platform, bool? withReplayProtection = false, string? nonce = null, HMSAttestationApi? hmsApi = null)
         {
-            if (platform is (AttestationPlatform.Android or AttestationPlatform.iOS) && options.Firebase.Enabled && firebaseAppCheckService != null)
+            if (platform is (AttestationPlatform.Android or AttestationPlatform.iOS) && options.Firebase is { Enabled: true } && firebaseAppCheckService != null)
             {
                 if (withReplayProtection is true)
                     return await firebaseAppCheckService.VerifyTokenWithReplayProtectionAsync(token);
 
                 return await firebaseAppCheckService.VerifyTokenAsync(token);
             }
-            else if (platform is AttestationPlatform.Huawei && options.HMS.Enabled)
+            else if (platform is AttestationPlatform.Huawei && options.HMS is { Enabled: true })
             {
                 // The caller selects the HMS API. When it does not, default to UserDetect so Huawei clients that predate
                 // SysIntegrity keep working, except when SysIntegrity is the only enabled API. Routing is fail-closed: a
@@ -70,7 +70,10 @@ namespace ShiftSoftware.UnifiedAttestation.Services
                     _ => hmsUserDetectService != null && await hmsUserDetectService.VerifyTokenAsync(token),
                 };
             }
-            return true;
+
+            // Fail closed. No provider verified the token: the platform is undefined, or its provider is switched off or
+            // not registered.
+            return false;
         }
     }
 }

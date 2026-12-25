@@ -27,7 +27,7 @@ namespace ShiftSoftware.UnifiedAttestation.Services.Interfaces
         /// SysIntegrity is the only enabled HMS API, so existing Huawei clients that predate SysIntegrity keep working
         /// unchanged. Ignored for non-Huawei platforms.
         /// </param>
-        /// <returns>True if the token is valid, trusted, otherwise, false.</returns>
+        /// <returns>True only if a provider verified the token. False otherwise, including for an undefined platform and for a provider that is switched off or not registered.</returns>
         public ValueTask<bool> VerifyTokenAsync(string token, AttestationPlatform platform, bool? withReplayProtection = false, string? nonce = null, HMSAttestationApi? hmsApi = null);
     }
 }

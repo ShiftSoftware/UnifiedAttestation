@@ -21,6 +21,10 @@
 	  <RepositoryType>git</RepositoryType>
 	  <Title>UnifiedAttestation</Title>
 	  <PackageReleaseNotes>
+2.0.1
+- SECURITY: VerifyTokenAsync now returns false when no provider verified the token. Versions 1.0.5, 1.0.6 and 2.0.0 returned true for an undefined platform value (for example 0 or 99), for a provider that is switched off, and for Firebase when it is not registered. Upgrade if you use one of them.
+- If you switched a provider off and relied on its requests passing, they are now refused. Use UseFakeServices for local development.
+
 2.0.0
 - Added HMS SafetyDetect SysIntegrity support. Enable it with AttestationOptions.HMS.SysIntegrity.Enabled = true. It is verified entirely on the server (certificate chain, host name, signature) with no call to Huawei.
 - UserDetect and SysIntegrity can be enabled at the same time. The API for a Huawei request is selected by the caller: the HMS-Api header ("UserDetect" or "SysIntegrity") at the middleware level, or the hmsApi argument on VerifyTokenAsync. When none is selected it defaults to UserDetect, unless SysIntegrity is the only enabled API. Existing UserDetect clients need no header and keep working unchanged, so adding SysIntegrity is backward compatible.

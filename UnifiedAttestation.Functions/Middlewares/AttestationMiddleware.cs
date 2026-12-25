@@ -69,11 +69,11 @@ namespace ShiftSoftware.UnifiedAttestation.Functions.Middlewares
                     });
                     return;
                 }
-                AttestationPlatform platform;
 
-                Enum.TryParse(platformHeader,ignoreCase: true, out platform);
-
-                var validToken = await attestationService.VerifyTokenAsync(verificationToken, platform, withReplayProtection, nonceHeader, hmsApi);
+                // TryParse accepts any number, so IsDefined is needed to refuse a value such as "99".
+                var validToken = Enum.TryParse<AttestationPlatform>(platformHeader, ignoreCase: true, out var platform)
+                    && Enum.IsDefined(platform)
+                    && await attestationService.VerifyTokenAsync(verificationToken, platform, withReplayProtection, nonceHeader, hmsApi);
 
                 if (!validToken)
                 {
